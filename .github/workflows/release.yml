@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: publish-release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   windows:
     name: Build Windows release
@@ -17,10 +21,10 @@ jobs:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Set up Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -42,12 +46,73 @@ jobs:
         run: |
           Compress-Archive -Path release/win-unpacked/* -DestinationPath release/RayFlow-Windows.zip -CompressionLevel Optimal
 
+      - name: Generate SHA-256 checksums
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem release -File |
+            Where-Object { $_.Extension -in '.exe', '.zip' } |
+            Sort-Object Name
+          $lines = foreach ($file in $files) {
+            $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $file.FullName).Hash.ToLowerInvariant()
+            "{0}  {1}" -f $hash, $file.Name
+          }
+          $lines | Set-Content -Path release/SHA256SUMS.txt -Encoding ascii
+          Get-Content release/SHA256SUMS.txt
+
+      - name: Resolve release notes
+        id: notes
+        shell: pwsh
+        run: |
+          $file = ".github/release-notes/${{ github.ref_name }}.md"
+          if (Test-Path -LiteralPath $file) {
+            "body_path=$file" >> $env:GITHUB_OUTPUT
+          }
+
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
+          name: RayFlow ${{ github.ref_name }}
+          body_path: ${{ steps.notes.outputs.body_path }}
           generate_release_notes: true
+          fail_on_unmatched_files: true
           files: |
+            release/RayFlow-Setup-*.exe
+            release/RayFlow-Portable-*.exe
             release/RayFlow-Windows.zip
-            release/RayFlow Setup *.exe
-            release/RayFlow *.exe
+            release/SHA256SUMS.txt
+          body: |
+            ## Downloads
+
+            | File | Description |
+            | --- | --- |
+            | `RayFlow-Setup-<version>.exe` | Recommended. Windows installer with Start-menu and desktop shortcuts. |
+            | `RayFlow-Portable-<version>.exe` | Single-file portable app, no installation needed. |
+            | `RayFlow-Windows.zip` | Unpacked portable build — extract and run `RayFlow.exe`. |
+            | `SHA256SUMS.txt` | SHA-256 checksums for every file above. |
+
+            **Requirements:** 64-bit Windows 10 or 11.
+
+            ## Verify your download
+
+            ```powershell
+            Get-FileHash .\RayFlow-Setup-<version>.exe -Algorithm SHA256
+            ```
+
+            Compare the result against `SHA256SUMS.txt`.
+
+            > [!NOTE]
+            > The builds are not code-signed yet, so Windows SmartScreen may warn on first launch.
+            > Choose **More info → Run anyway** if you downloaded the file from this release page.
+
+            ## Build from source
+
+            Requires Node.js 22 or newer. See the [README](https://github.com/ReyanshBarmeda/RayFlow#readme)
+            for development, build and architecture docs.
+
+            ## Known limitations
+
+            - Prebuilt binaries are currently published for Windows only; build macOS and Linux packages from source on those platforms.
+            - Linux desktop capture is video-only (Electron does not expose system-audio loopback on Linux).
+            - MP4 export requires a Chromium-based browser or the Electron desktop build.
+            - The builds are unsigned.

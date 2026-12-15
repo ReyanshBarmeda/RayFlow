@@ -30,9 +30,16 @@ Prebuilt Windows packages are published on the
 
 | Asset | Description |
 | --- | --- |
-| `RayFlow.Setup.<version>.exe` | Windows installer (NSIS) |
-| `RayFlow.<version>.exe` | Portable executable, no install needed |
+| `RayFlow-Setup-<version>.exe` | **Recommended.** Windows installer with Start-menu and desktop shortcuts |
+| `RayFlow-Portable-<version>.exe` | Single-file portable executable, no install needed |
 | `RayFlow-Windows.zip` | Unpacked portable build — unzip and run `RayFlow.exe` |
+| `SHA256SUMS.txt` | SHA-256 checksums for every asset |
+
+Verify a download in PowerShell and compare it with `SHA256SUMS.txt`:
+
+```powershell
+Get-FileHash .\RayFlow-Setup-1.0.0.exe -Algorithm SHA256
+```
 
 > macOS and Linux installers are not published yet. You can build them from
 > source on the matching OS (see [Build](#build)).
