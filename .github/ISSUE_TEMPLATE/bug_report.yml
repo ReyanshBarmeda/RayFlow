@@ -1,0 +1,74 @@
+name: Bug report
+description: Something is broken or behaves differently than expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time to report a bug! Please fill in as much detail as you can.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug and what you expected instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open RayFlow
+        2. Record / import ...
+        3. Click ...
+        4. See error
+    validations:
+      required: true
+
+  - type: dropdown
+    id: build
+    attributes:
+      label: How are you running RayFlow?
+      options:
+        - Installed Windows build (Release)
+        - Portable Windows build (Release)
+        - From source (npm run dev)
+        - From source (npm run dev:desktop)
+        - Built from source (npm run build:desktop)
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: RayFlow version or commit
+      placeholder: e.g. 1.0.0 or commit sha
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: e.g. Windows 11 24H2, macOS 15.2, Ubuntu 24.04
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console or terminal output
+      description: Paste any errors from DevTools (Ctrl+Shift+I) or the terminal that started RayFlow.
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, screen recordings, or extra context
+      description: Drag and drop media here if it helps explain the problem.
+    validations:
+      required: false
