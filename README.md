@@ -30,8 +30,8 @@ Prebuilt Windows packages are published on the
 
 | Asset | Description |
 | --- | --- |
-| `RayFlow Setup <version>.exe` | Windows installer (NSIS) |
-| `RayFlow <version>.exe` | Portable executable, no install needed |
+| `RayFlow.Setup.<version>.exe` | Windows installer (NSIS) |
+| `RayFlow.<version>.exe` | Portable executable, no install needed |
 | `RayFlow-Windows.zip` | Unpacked portable build — unzip and run `RayFlow.exe` |
 
 > macOS and Linux installers are not published yet. You can build them from
